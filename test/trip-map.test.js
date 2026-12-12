@@ -367,6 +367,87 @@ for(const [w,h] of [[390,844],[1194,834]]){
   await c.close();
 }
 
+/* ---------- the home-type stop rule (v121) ----------
+   Board ruling, Dec 11 2026: a stop with no hotel is city-level. It has no address line, no note and no maps
+   link, its coordinates have at most two decimals, and its waypoint sits on the same point. No seed note
+   carries a long digit run. Hotels draws no stored confirmation line, and the leaf it used to read is
+   removed once. Fixtures are letter markers, never a real value. */
+for(const [w,h] of [[393,852],[1194,834]]){
+  console.log(`\n===== home-type stops @ ${w}×${h} =====`);
+  const c=await b.newContext({viewport:{width:w,height:h}});
+  const p=await c.newPage();const errs=[];
+  p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+  p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
+  await p.goto(URL);await p.waitForTimeout(900);
+  /* A. the data */
+  const A=await p.evaluate(()=>{
+    const dp=v=>{const s=String(v),i=s.indexOf('.');return i<0?0:s.length-i-1;},bad=[];let n=0;
+    STOPS.filter(s=>!s.hotel).forEach(s=>{n++;
+      ['addr','note','url','maps','linkLabel','detail'].forEach(f=>{if(s[f]!==undefined)bad.push(s.id+' carries '+f);});
+      ['lat','lng'].forEach(f=>{if(dp(s[f])>2)bad.push(s.id+' '+f+' has '+dp(s[f])+' decimals');});
+      const wp=WAYPTS.filter(x=>x.stop===s.id);
+      if(wp.length!==1)bad.push(s.id+' has '+wp.length+' waypoints');
+      else if(wp[0].lat!==s.lat||wp[0].lng!==s.lng)bad.push(s.id+' waypoint is not on the stop');});
+    return {n:n,hotels:STOPS.filter(s=>s.hotel).length,bad:bad};});
+  ok(A.n>0&&A.hotels>0, `STOPS has stops with a hotel (${A.hotels}) and without (${A.n})`);
+  ok(A.bad.length===0, `a stop with no hotel has no address, note or maps link, at most two decimals, and its waypoint on the same point${A.bad.length?' — '+A.bad.join(' | '):''}`);
+  /* C. no long digit run in any note the seed carries or writes */
+  const C=await p.evaluate(()=>{const bad=[];let n=0;
+    [['stop',STOPS],['charge',CHARGES],['expense',EXPENSES],['spend row',state.spend.entries]].forEach(g=>g[1].forEach(r=>{
+      if(r&&r.note!==undefined){n++;if(/\d{9,}/.test(String(r.note)))bad.push(g[0]+' '+r.id);}}));
+    return {n:n,bad:bad};});
+  ok(C.n>0&&C.bad.length===0, `no note on a stop, charge, expense or seeded spend row has a run of nine or more digits (${C.n} notes)${C.bad.length?' — '+C.bad.join(', '):''}`);
+  /* B. what is drawn: every Trip sub-tab visited, every night opened */
+  await p.click('#nav-trip');await p.waitForTimeout(600);
+  const drawn={};
+  for(const k of SECS){
+    await p.evaluate(s=>setTripSeg(s),k);await p.waitForTimeout(500);
+    if(k==='itinerary')drawn.cards=await p.evaluate(()=>STOPS.map(s=>{const card=document.querySelector('#tripStops .card[data-stop="'+s.id+'"]');
+      const maps=card?[].slice.call(card.querySelectorAll('a[href*="maps.apple.com"]')).map(a=>a.getAttribute('href')):null;
+      const charger=s.q?'https://maps.apple.com/?q='+s.q:(s.sc2||null);
+      return {id:s.id,hotel:!!s.hotel,found:!!card,other:maps?maps.filter(u=>u!==charger).length:-1,own:!!(maps&&s.maps&&maps.indexOf(s.maps)>=0)};}));
+    if(k==='hotels'){
+      const nights=await p.evaluate(()=>[].slice.call(document.querySelectorAll('#trHotels [data-night]')).map(e=>e.getAttribute('data-night')));
+      drawn.nights=[];
+      for(const n of nights){
+        await p.evaluate(n=>{const r=document.querySelector('#trHotels [data-night="'+n+'"]');if(r&&r.getAttribute('aria-expanded')!=='true')toggleHotel(n);},n);
+        await p.waitForTimeout(300);
+        drawn.nights.push(await p.evaluate(n=>{const s=STOPS.filter(x=>x.id===n)[0],det=document.querySelector('#trHotels .hoteldet');
+          return {id:n,hotel:!!(s&&s.hotel),open:!!det,maps:det?det.querySelectorAll('a[href*="maps.apple.com"]').length:-1,label:det?/Confirmation/.test(det.textContent):false};},n));
+      }
+    }
+  }
+  const homeCards=drawn.cards.filter(x=>!x.hotel),hotelCards=drawn.cards.filter(x=>x.hotel);
+  ok(homeCards.length>0&&homeCards.every(x=>x.found), `Itinerary draws a card for every stop with no hotel (${homeCards.map(x=>x.id).join(', ')})`);
+  ok(homeCards.every(x=>x.other===0), `…and none of them draws a maps link other than its charger search${homeCards.filter(x=>x.other!==0).map(x=>' — '+x.id).join('')}`);
+  ok(hotelCards.length>0&&hotelCards.every(x=>x.own), `every hotel card still draws its own maps link`);
+  const homeNights=drawn.nights.filter(x=>!x.hotel),hotelNights=drawn.nights.filter(x=>x.hotel);
+  ok(drawn.nights.length>0&&drawn.nights.every(x=>x.open), `Hotels opened every night (${drawn.nights.length})`);
+  ok(homeNights.every(x=>x.maps===0), `a night at a stop with no hotel draws no maps link${homeNights.filter(x=>x.maps!==0).map(x=>' — '+x.id).join('')}`);
+  ok(hotelNights.length>0&&hotelNights.every(x=>x.maps>0), `a hotel night still draws its maps link`);
+  ok(drawn.nights.every(x=>!x.label), `no night draws a confirmation line`);
+  ok(errs.length===0, `no page or console errors${errs.length?' — '+errs[0]:''}`);
+  await c.close();
+  /* E. a store that carries the old confirmation leaf: removed on one load, and a second load changes nothing */
+  const c2=await b.newContext({viewport:{width:w,height:h}});
+  const q=await c2.newPage();const errs2=[];
+  q.on('pageerror',e=>errs2.push('pageerror: '+e.message));
+  await q.goto(URL);await q.waitForTimeout(600);
+  await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('sfMoveApp_v1'));delete s.tripConfRetiredV1;s.trip.conf={coalinga:'ZQXJ-CONF-MARKER'};localStorage.setItem('sfMoveApp_v1',JSON.stringify(s));});
+  const planted=await q.evaluate(()=>localStorage.getItem('sfMoveApp_v1').indexOf('ZQXJ-CONF-MARKER')>=0);
+  await q.reload();await q.waitForTimeout(900);
+  const once=await q.evaluate(()=>{const raw=localStorage.getItem('sfMoveApp_v1'),s=JSON.parse(raw);return {raw:raw,left:raw.indexOf('ZQXJ-CONF-MARKER')>=0,leaf:s.trip.conf!==undefined,flag:s.tripConfRetiredV1===true};});
+  ok(planted&&!once.left&&!once.leaf&&once.flag, `a stored confirmation leaf is removed on the first load (planted ${planted}, left ${once.left}, flag ${once.flag})`);
+  await q.reload();await q.waitForTimeout(900);
+  ok((await q.evaluate(()=>localStorage.getItem('sfMoveApp_v1')))===once.raw, `a second load changes no byte of the store`);
+  /* opening a night is itself a stored choice, so the drawing check comes after the byte check */
+  await q.click('#nav-trip');await q.waitForTimeout(400);await q.evaluate(()=>setTripSeg('hotels'));await q.waitForTimeout(400);
+  await q.evaluate(()=>toggleHotel('coalinga'));await q.waitForTimeout(300);
+  ok(await q.evaluate(()=>document.getElementById('trHotels').textContent.indexOf('ZQXJ')<0), `…and Hotels draws none of it`);
+  ok(errs2.length===0, `no page errors on the store with the old leaf${errs2.length?' — '+errs2[0]:''}`);
+  await c2.close();
+}
+
 await b.close();
 console.log(FAIL?`\n${FAIL} FAILURE(S)`:'\nALL CHECKS PASSED');
 process.exit(FAIL?1:0);

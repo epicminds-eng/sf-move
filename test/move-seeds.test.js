@@ -91,12 +91,13 @@ for(const [w,h] of [[390,844],[1194,834]]){
   await c.close();
 }
 /* ---------- Reference card: garage code field + After Landing: SF Setup pill ----------
-   The code is typed on device and lives only in the store (ref.garageCode) — never in index.html, which
-   is public. So this block also greps the source for the value it types, and expects NOT to find it. */
+   The code is typed on device and lives only in the store (ref.garageCode). The test types a letters marker,
+   never digits a person could take for a real code. Since v121 (board ruling, Dec 11 2026) the Reference card
+   and the Move checklist carry no street-shaped text: the two assertions that expected an address on the card,
+   and the check that the typed value is not in the page source, were retired with that ruling. */
 {
   const fs=require('fs'),SRC=fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8');
-  const CODE='9062',SETUP='https://epicminds-eng.github.io/sf-setup/';
-  ok(!SRC.includes(CODE), `index.html does not contain the code the test types (store-only by design)`);
+  const CODE='ZQXJ',SETUP='https://epicminds-eng.github.io/sf-setup/';
   for(const [w,h] of [[390,844],[1194,834]]){
     console.log(`\n===== garage code + SF Setup @ ${w}×${h} =====`);
     const c=await b.newContext({viewport:{width:w,height:h}});
@@ -113,11 +114,18 @@ for(const [w,h] of [[390,844],[1194,834]]){
       const rows=document.querySelectorAll('#phaseGroups .check').length;
       const wantRows=PHASES.reduce((a,ph)=>a+ph.items.length+((state.customTasks[ph.id]||[]).length),0);
       const ref=[].slice.call(document.querySelectorAll('#phaseGroups .card')).find(x=>x.querySelector('.sec-head .t').textContent==='Reference');
-      const inRef=!!(inp&&ref&&ref.contains(inp)),addr=ref?/1442A Grove St/.test(ref.innerText):false;
-      return {has:!!inp,inRef:inRef,addr:addr,val:inp?inp.value:null,mode:inp?inp.getAttribute('inputmode'):null,
+      const inRef=!!(inp&&ref&&ref.contains(inp));
+      /* street-shaped: a number, one or two capitalised words, then a street word, abbreviated or spelled out */
+      const STREET=/\b\d{1,5}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?[A-Z][A-Za-z'-]+(?:\s+[A-Z][A-Za-z'-]+)?\s+(?:St|Street|Ave|Avenue|Blvd|Boulevard|Rd|Road|Dr|Drive|Ln|Lane|Way|Ct|Court|Pl|Place|Cir|Circle|Pkwy|Parkway|Hwy|Highway)\b/;
+      const scanOk=STREET.test('at 12 Marker St today')&&STREET.test('at 345 Sentinel Avenue today')&&!STREET.test('2 residency docs');
+      const groups=document.getElementById('phaseGroups'),moveText=groups?groups.textContent:'';
+      const street=(STREET.exec(ref?ref.textContent:'')||STREET.exec(moveText)||[null])[0];
+      return {has:!!inp,inRef:inRef,scanOk:scanOk,street:street?'found':null,scanned:moveText.length,val:inp?inp.value:null,mode:inp?inp.getAttribute('inputmode'):null,
         tnum:inp?getComputedStyle(inp).fontVariantNumeric:null,stored:state.ref&&state.ref.garageCode,
         titles:titles.join('|'),want:want.join('|'),rows:rows,wantRows:wantRows};});
-    ok(before.has&&before.inRef&&before.addr, `Garage code field sits on the Reference card next to the Grove St address`);
+    ok(before.has&&before.inRef, `Garage code field sits on the Reference card`);
+    ok(before.scanOk, `the street scanner matches a planted abbreviated and a planted spelled-out street, and not ordinary copy`);
+    ok(before.scanned>0&&before.street===null, `the Reference card and the Move checklist carry no street-shaped text (${before.scanned} characters scanned)`);
     ok(before.val===''&&!before.stored, `empty by default, nothing in the store`);
     ok(before.mode==='numeric'&&/tabular-nums/.test(before.tnum), `numeric keyboard, tabular figures (inputmode=${before.mode}, ${before.tnum})`);
     ok(before.titles===before.want, `card set is exactly PHASES + Reference — nothing else on Move changed`);
@@ -191,7 +199,7 @@ for(const [w,h] of [[390,844],[1194,834]]){
     ok(d.rows===d.wantRows&&d.newRows, `the Logistics card renders all ${d.rows} items including the three new ones`);
     ok(d.pills.some(t=>/CA DMV/.test(t))&&d.pills.some(t=>/Covered California/.test(t)), `CA DMV and Covered California pills still on Logistics (${d.pills.join(' · ')})`);
     ok(d.afD==="4 weeks in as of Oct 9 — list what's actually missing", `assess-furniture description reads "${d.afD}"`);
-    ok(d.ver==='v120'&&d.sub.indexOf(d.ver)>=0, `Move header subtitle carries the footer's ${d.ver} — "${d.sub}"`);
+    ok(/^v\d+$/.test(d.ver)&&d.sub.indexOf(d.ver)>=0, `Move header subtitle carries the footer's ${d.ver} — "${d.sub}"`);
     if(process.env.SHOTS){
       await p.evaluate(()=>{const lg=PHASES.find(ph=>ph.id==='logistics');const card=[].slice.call(document.querySelectorAll('#phaseGroups .card')).find(x=>x.querySelector('.sec-head .t').textContent===lg.title);
         const s=document.getElementById('scroll')||document.scrollingElement;const bar=document.querySelector('header,.hdr,.topbar');const off=bar?bar.getBoundingClientRect().height:0;

@@ -1,2 +1,4 @@
 # exports are never committed: this repo is public and an export carries the garage code and sync credentials
 data/
+# verification shots are looked at, never published: they show the app with real data on screen
+design/verify/

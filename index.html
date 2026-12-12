@@ -167,10 +167,7 @@
   .refblock .rt{font-size:var(--t-micro);font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:.04em;padding:var(--s3) var(--s4) 0;}
   .btns.wrap{display:flex;flex-wrap:wrap;gap:var(--s2);}
   .addr{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4) 0;}
-  .addr .txt{flex:1;min-width:0;}
   .addr .al{font-size:var(--t-micro);font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:.04em;}
-  .addr .av{font-size:var(--t-row);margin-top:1px;}
-  .addr .copybtn{flex:none;padding:var(--s2) var(--s3);font-size:var(--t-row);}
 
   /* nav */
   nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabh) + env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(249,249,249,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
@@ -850,7 +847,7 @@
     <div id="spProjCard"></div>
   </div>
 
-  <div class="appver">SF Move · v120 · Oct 7</div>
+  <div class="appver">SF Move · v121 · Dec 11</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </div>
@@ -896,7 +893,7 @@
         {id:"jh-suitcase2", t:"Suitcase 2 \u2192 Joey's", d:""},
         {id:"jh-golfbag", t:"Golf travel bag \u2192 Joey's", d:""},
         {id:"jh-items", t:"Joey-tagged items delivered", d:""},
-        {id:"jh-key", t:"House key (18 Freeman Rd) \u2192 Joey", d:""},
+        {id:"jh-key", t:"House key \u2192 Joey", d:""},
         {id:"jh-garage", t:"Garage door opener \u2192 Joey", d:""}
       ]
     },
@@ -917,13 +914,13 @@
         {id:"kane", t:"Kane: vet records + microchip/tag address update", d:"He rides with you \u2014 sorted"},
         {id:"covered-ca", t:"Apply via Covered California", d:"Move = 60-day Special Enrollment Period \u2014 apply up to 60 days ahead so coverage starts the 1st after landing"},
         {id:"il-plan-end", t:"Set IL health plan end date \u2014 no gap", d:"End it the day before CA coverage starts; don't let it lapse early (SEP needs prior coverage)"},
-        {id:"mail", t:"USPS mail forwarding", d:"\u2192 1442A Grove Street, San Francisco, CA 94117 \u2014 then update bank, cards, insurance, subscriptions"},
+        {id:"mail", t:"USPS mail forwarding", d:"\u2192 the SF place \u2014 then update bank, cards, insurance, subscriptions"},
         {id:"addr-changes", t:"Address changes: bank, insurance, Tesla", d:""},
         {id:"ipass", t:"I-PASS / tolls for the drive", d:""},
-        {id:"car-insurance", t:"CA auto insurance \u2014 new policy effective Oct 17", d:"State Farm CA quote requested 10/7; Mercury benchmark $2,109/6mo"},
-        {id:"car-license", t:"CA driver's license \u2014 DMV appointment", d:"REAL ID; written test; 2 residency docs (Chase + Fidelity statements)"},
-        {id:"car-reg", t:"Tesla CA registration", d:"Deferred to Dec by choice; plate SEND 43; EV = no smog; bring car for VIN check"},
-        {id:"utilities", t:"Utilities: PG&E + internet at the new place", d:"Live before you arrive; no IL shutoff rush \u2014 family owns the place"},
+        {id:"car-insurance", t:"CA auto insurance \u2014 new policy", d:"Quotes requested; compare before choosing"},
+        {id:"car-license", t:"CA driver's license \u2014 DMV appointment", d:"REAL ID; written test; 2 residency docs"},
+        {id:"car-reg", t:"Tesla CA registration", d:"Deferred to Dec by choice; EV = no smog; bring car for VIN check"},
+        {id:"utilities", t:"Utilities: PG&E + internet at the new place", d:"Live before you arrive; no IL shutoff rush"},
         {id:"renters", t:"Renters insurance for the SF place", d:""}
       ]
     },
@@ -1147,7 +1144,7 @@ var ACCENTS = {
     landing:'<div class="refblock"><div class="rt">Links</div><div class="btns wrap">'+
       '<a class="btn" href="https://www.sfmta.com/getting-around/drive-park/residential-parking-permits">SF residential parking permit</a>'+
       '<a class="btn" href="https://epicminds-eng.github.io/sf-setup/">SF Setup</a></div></div>',
-    ref:'<div class="addr"><div class="txt"><div class="al">Home</div><div class="av">1442A Grove St, San Francisco, CA 94117</div></div>'+
+    ref:'<div class="addr">'+
       '<label class="garage"><span class="al">Garage code</span><input id="garageCode" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="\u00b7\u00b7\u00b7\u00b7" aria-label="Garage code"></label></div>'+
       '<div class="fact"><strong>iMac + monitor:</strong> ride in car (blankets, trunk) — never movers.<span class="verdict keep">CAR</span></div>'+
       '<div class="fact"><strong>Printer:</strong> $60–120 to replace; heavy, ink leaks in transit.<span class="verdict sell">LEAVE / SELL</span></div>'+
@@ -1278,7 +1275,7 @@ var ACCENTS = {
     });
     state.trip.day3HolbrookV1=true;save(state);
   }
-  if(!state.trip.day5CoalingaV1){   /* Day 5 moved LA (Seychelle's) → Coalinga: stamps, arrived flag and spend stopIds follow the stop; the Day 5 plan is retargeted and repriced while still planned, a confirmed actual is left alone */
+  if(!state.trip.day5CoalingaV1){   /* Day 5 moved from the LA stop to Coalinga: stamps, arrived flag and spend stopIds follow the stop; the Day 5 plan is retargeted and repriced while still planned, a confirmed actual is left alone */
     ["arrived","arrivedAt","rolled"].forEach(function(k){var o=state.trip[k];if(o&&o.la!==undefined){if(o.coalinga===undefined)o.coalinga=o.la;delete o.la;}});
     state.spend.entries.forEach(function(e){
       if(e.stopId==="la")e.stopId="coalinga";
@@ -1342,7 +1339,7 @@ var ACCENTS = {
     state.spend.entries.forEach(function(e){if(e.id==="pl-002"&&e.amount===146.44)e.amount=156.44;});
     state.spend.pl002CostFixV1=true;save(state);
   }
-  if(!state.trip.sfArrivedV1){   /* SF: arrived 1442A Grove St, Sept 11 9:11 AM Pacific — the trip is complete. Set even over a stamp tapped by hand at another time, so the door-to-door maths uses 9:11. Every stop before SF is arrived too: a fresh install has flags only for the three backfilled nights, and a trip that reached its last stop reached all of them. This block IS the seed default — trip.arrived starts empty and the flagged backfills fill it. STOPS is assigned further down, so the ids are literal here like the rest of this block */
+  if(!state.trip.sfArrivedV1){   /* SF: arrived, Sept 11 9:11 AM Pacific — the trip is complete. Set even over a stamp tapped by hand at another time, so the door-to-door maths uses 9:11. Every stop before SF is arrived too: a fresh install has flags only for the three backfilled nights, and a trip that reached its last stop reached all of them. This block IS the seed default — trip.arrived starts empty and the flagged backfills fill it. STOPS is assigned further down, so the ids are literal here like the rest of this block */
     state.trip.arrivedAt.sf="2026-09-11T09:11";
     ["strobert","amarillo","holbrook","moms","coalinga","sf"].forEach(function(id){state.trip.arrived[id]=true;});
     state.trip.sfArrivedV1=true;save(state);
@@ -1358,6 +1355,10 @@ var ACCENTS = {
     ["addr-changes","ipass","drive-budget","deposit"].forEach(function(id){state.done[id]=true;});
     ["jh-plan","jh-labels","car"].forEach(function(id){delete state.done[id];});
     state.postMoveCloseoutV1=true;save(state);
+  }
+  if(!state.tripConfRetiredV1){   /* v121: Hotels no longer draws a stored confirmation line, so the leaf it read goes too. Runs once. */
+    if(state.trip&&state.trip.conf!==undefined)delete state.trip.conf;
+    state.tripConfRetiredV1=true;save(state);
   }
   /* migration: Both tag retired — any stored "both" becomes "undecided"; everything else untouched */
   Object.keys(state.disp).forEach(function(k){if(state.disp[k]==="both")state.disp[k]="undecided";});
@@ -1849,7 +1850,7 @@ var ACCENTS = {
 
   /* ---------- TRIP ---------- */
   var STOPS=[
-    {id:"start",   day:"Start",    name:"South Barrington, IL", short:"Start",      lat:42.0914,  lng:-88.1562,  mi:0, off:0, tz:"America/Chicago"},
+    {id:"start",   day:"Start",    name:"South Barrington, IL", short:"Start",      lat:42.1,  lng:-88.2,  mi:0, off:0, tz:"America/Chicago"},
     {id:"strobert",day:"Day 1",    name:"Springfield, MO",      short:"Springfield",lat:37.2440,  lng:-93.2718,  mi:505, off:0, tz:"America/Chicago", backup:"rolla",   /* id kept from the St. Robert plan so stored arrived flags + stopIds still match */
       hotel:"Candlewood Suites Springfield \u00b7 1920 E Kerr St", detail:"Pets $25/night \u00b7 kitchen suite \u00b7 crated dogs OK alone",
       maps:"https://maps.apple.com/?address=1920%20E%20Kerr%20St%2C%20Springfield%2C%20MO%2065803",
@@ -1862,15 +1863,13 @@ var ACCENTS = {
       hotel:"Best Western Arizonian Inn \u00b7 2508 Navajo Blvd", detail:"Suite, 1 King \u00b7 check-in 3 PM",
       maps:"https://maps.apple.com/?address=2508%20Navajo%20Blvd%2C%20Holbrook%2C%20AZ%2086025",
       q:"Tesla%20Supercharger%20Holbrook%20AZ"},   /* booked on Orbitz (exp-007), so no booking link and no backup town */
-    {id:"moms",    day:"Mom\u0027s",name:"Sun Lakes, AZ",       short:"Mom\u0027s", lat:33.22721, lng:-111.88610,mi:223, tz:"America/Phoenix",  url:"https://maps.apple.com/?ll=33.22721,-111.88610&q=Mom%27s", linkLabel:"Mom\u0027s house in Apple Maps", home:true, off:3},
+    {id:"moms",    day:"Mom\u0027s",name:"Sun Lakes, AZ",       short:"Mom\u0027s", lat:33.2, lng:-111.9,mi:223, tz:"America/Phoenix", home:true, off:3},
     {id:"coalinga",day:"Day 5",    name:"Coalinga, CA",         short:"Coalinga",   lat:36.2544,  lng:-120.2372, mi:580, off:4, tz:"America/Los_Angeles",
       hotel:"Harris Ranch Inn \u00b7 24505 W Dorris Ave", detail:"Pet-friendly \u00b7 100 Supercharger stalls on site \u00b7 check-in 4 PM\u2013midnight",
-      note:"Check-in 4 PM\u2013midnight \u00b7 non-refundable \u00b7 Expedia #73541759098262",
+      note:"Check-in 4 PM\u2013midnight \u00b7 non-refundable",
       maps:"https://maps.apple.com/?address=24505%20W%20Dorris%20Ave%2C%20Coalinga%2C%20CA%2093210",
       q:"Tesla%20Supercharger%20Harris%20Ranch%20Coalinga%20CA"},   /* BOOKED on Expedia: no orbitz link, so nightsList reads it as booked and the card leads with Apple Maps */
-    {id:"sf",      day:"Arrive",   name:"San Francisco, CA",    short:"SF",         lat:37.7757,  lng:-122.4400, mi:185, off:5, tz:"America/Los_Angeles",
-      addr:"1442A Grove St, SF 94117",
-      url:"https://maps.apple.com/?address=1442A%20Grove%20St%2C%20San%20Francisco%2C%20CA%2094117", linkLabel:"Home in Apple Maps",
+    {id:"sf",      day:"Arrive",   name:"San Francisco, CA",    short:"SF",         lat:37.77,  lng:-122.42, mi:185, off:5, tz:"America/Los_Angeles",
       sc2:"https://maps.apple.com/?q=Tesla%20Supercharger%20San%20Francisco%20CA"}
   ];
   /* backups for Day 1\u20133: drawn as small hollow gray nodes, never part of progress math */
@@ -1956,7 +1955,7 @@ var ACCENTS = {
   ];
   /* highway waypoints the road actually follows; stop:<id> marks the 8 stops (cards stay per stop) */
   var WAYPTS=[
-    {n:"South Barrington",lat:42.0914, lng:-88.1562,  stop:"start"},
+    {n:"South Barrington",lat:42.1, lng:-88.2,  stop:"start"},
     {n:"Springfield IL",  lat:39.7817, lng:-89.6501},
     {n:"St. Louis",       lat:38.6270, lng:-90.1994},
     {n:"Rolla",           lat:37.9514, lng:-91.7713},
@@ -1972,13 +1971,13 @@ var ACCENTS = {
     {n:"Holbrook",        lat:34.9022, lng:-110.1582, stop:"holbrook"},
     {n:"Winslow",         lat:35.0242, lng:-110.6974},   /* polyline only: I-40 west ends here and AZ-87 turns south, but the night is spent back in Holbrook */
     {n:"Payson",          lat:34.2309, lng:-111.3251},   /* AZ-87 through Payson: waypoint only, no stop */
-    {n:"Mom\u0027s",       lat:33.22721,lng:-111.88610,stop:"moms"},
+    {n:"Mom\u0027s",       lat:33.2,lng:-111.9,stop:"moms"},
     {n:"Blythe",          lat:33.6103, lng:-114.5964},
     {n:"Los Angeles",     lat:34.0525, lng:-118.3720},   /* I-10 west ends here and I-5 turns north: polyline only, no node, no label, no card */
     {n:"Bakersfield",     lat:35.3733, lng:-119.0187},
     {n:"Lost Hills",      lat:35.6175, lng:-119.6945},   /* I-5 × CA-46: Tesla Oasis */
     {n:"Coalinga",        lat:36.2544, lng:-120.2372, stop:"coalinga"},   /* Harris Ranch Inn, 24505 W Dorris Ave */
-    {n:"San Francisco",   lat:37.7757, lng:-122.4400, stop:"sf"}   /* 1442A Grove St */
+    {n:"San Francisco",   lat:37.77, lng:-122.42, stop:"sf"}
   ];
   var STOPW=STOPS.map(function(s){for(var i=0;i<WAYPTS.length;i++)if(WAYPTS[i].stop===s.id)return i;return -1;});   /* stop k → waypoint index */
   /* node label placement: [dx, dy, anchor] per stop */
@@ -2463,7 +2462,7 @@ var ACCENTS = {
       }
       if(i>0){var st=stampRow(s);if(status==="done"||state.trip.rolled[s.id]||state.trip.arrivedAt[s.id])card.appendChild(st);else if(status==="cur")card.appendChild(st);}
       /* buttons: primary Apple Maps (or Find a hotel), secondary Supercharger / Mark arrived, More for hotel · Orbitz · backup · undo */
-      var sc=s.q?"https://maps.apple.com/?q="+s.q:(s.sc2||null),primary=noHotel&&s.orbitz?'<a class="btn go" href="'+hotelUrl(s.orbitz,dt)+'">Hotels on Orbitz</a>':((s.maps||s.url)?'<a class="btn go" href="'+(s.maps||s.url)+'">'+(s.hotel&&s.maps?"Hotel in Apple Maps":"Apple Maps")+'</a>':(sc?'<a class="btn go" href="'+sc+'">Apple Maps</a>':''));
+      var sc=s.q?"https://maps.apple.com/?q="+s.q:(s.sc2||null),primary=noHotel&&s.orbitz?'<a class="btn go" href="'+hotelUrl(s.orbitz,dt)+'">Hotels on Orbitz</a>':((s.maps||s.url)?'<a class="btn go" href="'+(s.maps||s.url)+'">'+(s.hotel&&s.maps?"Hotel in Apple Maps":"Apple Maps")+'</a>':'');
       var second=(sc&&!(primary.indexOf(sc)>=0)?'<a class="btn" href="'+sc+'">Supercharger</a>':'')+(i>0&&status!=="done"?'<button class="btn" type="button" data-arr="1">Mark arrived</button>':'');
       var more=[];
       if(s.maps&&primary.indexOf(s.maps)<0)more.push('<a href="'+s.maps+'">Hotel in Apple Maps<span class="chev">›</span></a>');
@@ -3249,8 +3248,7 @@ var ACCENTS = {
       if(s.detail){var m=/check-in\s+([^\u00b7]+)/i.exec(s.detail);if(m)ci=m[1].trim();
         var q=/pets?\s+([^\u00b7]+)/i.exec(s.detail);if(q)pf=q[1].trim();}
       return {s:s,dt:dt,day:day,booked:booked,needsRoom:needsRoom,
-        room:room,pet:pet,petPlan:petPlan,plan:roomPlan+petPlan,total:room+pet,ci:ci,pfTxt:pf,
-        conf:(state.trip.conf&&state.trip.conf[s.id])||null};
+        room:room,pet:pet,petPlan:petPlan,plan:roomPlan+petPlan,total:room+pet,ci:ci,pfTxt:pf};
     });
   }
   function hotelStats(){
@@ -3281,7 +3279,6 @@ var ACCENTS = {
       if(n.needsRoom)det.push('<div class="l"><span>Pet fee</span><span>'+
         (n.pet>0?money2(n.pet):(n.petPlan>0?money2(n.petPlan):(n.pfTxt?esc(n.pfTxt):"\u2014")))+'</span></div>');
       if(n.booked&&n.room>0)det.push('<div class="l"><span>Room</span><span>'+money2(n.room)+'</span></div>');
-      if(n.conf)det.push('<div class="l"><span>Confirmation</span><span>'+esc(n.conf)+'</span></div>');
       var btns=[];
       /* a booked stop stores an exact address; an unbooked one still names the hotel, so search for it */
       var hmap=n.s.maps||n.s.url||(n.s.hotel?"https://maps.apple.com/?q="+encodeURIComponent(n.s.hotel.replace(/\s*\u00b7\s*/g," "))+", "+encodeURIComponent(n.s.name):null);
